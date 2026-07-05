@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오늘의 MBTI 운세</title>
+<!-- SNS 링크 미리보기 (호스팅 배포 시 작동) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="오늘의 MBTI 운세 🔮">
+<meta property="og:description" content="내 MBTI로 보는 오늘의 연애·금전·직업·건강운! 친구랑 궁합도 확인해보세요.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="오늘의 MBTI 운세 🔮">
+<meta name="twitter:description" content="내 MBTI로 보는 오늘의 연애·금전·직업·건강운! 친구랑 궁합도 확인해보세요.">
+<style>
+  :root{
+    --bg:#f3f1fb; --card:#ffffff; --ink:#1b1630; --muted:#7a7391;
+    --line:#e7e3f4; --brand:#7c5cff; --brand2:#b16cff; --accent:#ff6ba6;
+    --gold:#f5b731; --good:#3ecf8e; --soft:#efeafd;
+    --grad:linear-gradient(135deg,#7c5cff 0%,#b16cff 55%,#ff6ba6 100%);
+    --font:'Pretendard','Apple SD Gothic Neo',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);
+    font-size:16px;line-height:1.55;letter-spacing:-0.03em;
+    -webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;padding:24px 18px 64px}
+  .brandbar{display:flex;align-items:center;gap:9px;justify-content:center;margin:4px 0 18px}
+  .brandbar .logo{width:30px;height:30px;border-radius:9px;background:var(--grad);
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+  .brandbar b{font-size:15px;font-weight:800;letter-spacing:-0.04em}
+  .today{color:var(--muted);font-size:13px}
+
+  /* 화면 전환 */
+  .screen{display:none;animation:fade .35s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border-radius:18px;padding:24px;margin-bottom:14px;
+    box-shadow:0 8px 30px rgba(90,60,180,.06)}
+
+  /* 홈 히어로 */
+  .hero{background:var(--grad);color:#fff;border-radius:22px;padding:34px 26px;
+    text-align:center;margin-bottom:16px;box-shadow:0 14px 40px rgba(124,92,255,.28)}
+  .hero h1{margin:0 0 8px;font-size:27px;font-weight:800;letter-spacing:-0.05em;line-height:1.25}
+  .hero p{margin:0;opacity:.92;font-size:14.5px}
+  .hero .emoji{font-size:40px;line-height:1;margin-bottom:12px}
+
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:16px;
+    font-size:15.5px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:-0.03em;
+    background:var(--brand);color:#fff;transition:transform .12s ease,filter .12s ease}
+  .btn:active{transform:scale(.98)}
+  .btn.grad{background:var(--grad)}
+  .btn.ghost{background:var(--soft);color:var(--brand)}
+  .btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .btn+.btn{margin-top:10px}
+  .btn small{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:2px}
+
+  .backrow{margin-bottom:14px}
+  .back{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;
+    font-family:inherit;padding:6px 0;letter-spacing:-0.03em}
+
+  .sectitle{font-size:20px;font-weight:800;margin:2px 0 4px;letter-spacing:-0.04em}
+  .secsub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+
+  /* 16유형 그리드 */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .type{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 4px;
+    cursor:pointer;text-align:center;font-family:inherit;transition:all .14s ease}
+  .type:hover{border-color:var(--brand);transform:translateY(-2px)}
+  .type b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-0.02em;color:var(--ink)}
+  .type span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+
+  /* 간이 테스트 */
+  .progress{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:18px}
+  .progress i{display:block;height:100%;background:var(--grad);width:0;transition:width .3s ease}
+  .qcount{color:var(--brand);font-weight:700;font-size:13px;margin-bottom:6px}
+  .qtext{font-size:19px;font-weight:800;letter-spacing:-0.04em;margin:0 0 20px;line-height:1.4}
+  .choice{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:14px;
+    padding:16px;font-size:15px;font-weight:600;cursor:pointer;text-align:left;font-family:inherit;
+    letter-spacing:-0.03em;transition:all .14s ease;color:var(--ink)}
+  .choice+.choice{margin-top:11px}
+  .choice:hover{border-color:var(--brand);background:var(--soft)}
+
+  /* 결과 */
+  .resulthead{background:var(--grad);color:#fff;border-radius:22px;padding:26px 24px;
+    text-align:center;margin-bottom:14px;box-shadow:0 14px 40px rgba(124,92,255,.26)}
+  .badge{display:inline-block;background:rgba(255,255,255,.22);border-radius:99px;
+    padding:5px 16px;font-size:24px;font-weight:800;letter-spacing:.06em}
+  .nick{font-size:15px;font-weight:700;margin-top:10px}
+  .summ{font-size:13px;opacity:.92;margin-top:4px}
+
+  .totalbox{text-align:center}
+  .score-num{font-size:52px;font-weight:800;letter-spacing:-0.04em;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .score-num small{font-size:20px;color:var(--muted);-webkit-text-fill-color:initial}
+  .total-comment{font-size:14.5px;font-weight:600;margin-top:2px}
+  .stars{font-size:19px;letter-spacing:2px;margin-top:8px}
+
+  .fcard{display:flex;gap:14px;align-items:flex-start}
+  .fcard+.fcard{margin-top:12px}
+  .ficon{width:44px;height:44px;border-radius:12px;flex:0 0 44px;display:grid;place-items:center;font-size:22px}
+  .fbody{flex:1;min-width:0}
+  .fhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .fname{font-size:15.5px;font-weight:800;letter-spacing:-0.03em}
+  .fstars{font-size:13px;color:var(--gold);letter-spacing:1px;white-space:nowrap}
+  .gauge{height:7px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0}
+  .gauge i{display:block;height:100%;border-radius:99px}
+  .fdesc{font-size:13.5px;color:#4a4360;margin:6px 0 0}
+  .fadvice{font-size:12.5px;color:var(--brand);font-weight:700;margin-top:5px}
+
+  .luckgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .luck{background:var(--soft);border-radius:13px;padding:13px 14px}
+  .luck .k{font-size:11.5px;color:var(--muted);font-weight:600}
+  .luck .v{font-size:16px;font-weight:800;margin-top:2px;display:flex;align-items:center;gap:7px}
+  .dot{width:15px;height:15px;border-radius:50%;border:1px solid rgba(0,0,0,.08);flex:0 0 15px}
+
+  .foot{color:var(--muted);font-size:11.5px;text-align:center;margin-top:18px;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-size:13.5px;font-weight:600;
+    opacity:0;pointer-events:none;transition:all .3s ease;z-index:50}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* 조회 카운터 */
+  .counter{display:flex;align-items:center;justify-content:center;gap:7px;
+    background:var(--soft);border-radius:99px;padding:8px 16px;margin:0 auto 14px;width:fit-content;
+    font-size:13px;color:var(--muted);font-weight:600}
+  .counter b{color:var(--brand);font-weight:800}
+  .pulse{width:8px;height:8px;border-radius:50%;background:var(--good);animation:blink 1.4s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* 공유 버튼 2열 */
+  .sharerow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sharerow .btn{margin-top:0}
+
+  /* 리빌 로딩 오버레이 */
+  .reveal{position:fixed;inset:0;background:var(--grad);z-index:60;
+    display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+  .reveal.on{display:flex;animation:fade .3s ease}
+  .orb{font-size:78px;line-height:1;animation:orb 1.6s ease-in-out infinite}
+  @keyframes orb{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 12px rgba(255,255,255,.5))}
+    50%{transform:translateY(-14px) scale(1.08);filter:drop-shadow(0 0 28px rgba(255,255,255,.9))}}
+  .reveal .msg{margin-top:22px;font-size:16px;font-weight:700;letter-spacing:-0.03em;min-height:24px}
+  .reveal .sub{margin-top:6px;font-size:13px;opacity:.85}
+
+  /* 궁합 선택 */
+  .msel{margin-bottom:16px}
+  .msel label{display:block;font-size:13px;color:var(--muted);font-weight:700;margin:0 0 7px}
+  .msel select{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:13px;
+    font-size:15px;font-family:inherit;font-weight:700;background:#fff;color:var(--ink);letter-spacing:-0.03em;
+    -webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%237a7391' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 16px center}
+  .vs{text-align:center;font-size:15px;font-weight:800;color:var(--accent);margin:-4px 0 10px}
+
+  /* 궁합 결과 헤드 */
+  .matchhead{background:var(--grad);color:#fff;border-radius:22px;padding:24px;text-align:center;
+    margin-bottom:14px;box-shadow:0 14px 40px rgba(124,92,255,.26)}
+  .matchhead .pair{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px}
+  .matchhead .pair .badge{font-size:20px;padding:5px 14px}
+  .matchhead .heart{font-size:22px}
+  .matchhead .mscore{font-size:44px;font-weight:800;margin-top:4px;letter-spacing:-0.04em}
+  .matchhead .mtag{font-size:14px;font-weight:700;opacity:.95;margin-top:2px}
+
+  @media(max-width:380px){
+    .grid{grid-template-columns:repeat(3,1fr)}
+    .hero h1{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brandbar">
+    <div class="logo">運</div>
+    <b>오늘의 MBTI 운세</b>
+  </div>
+
+  <!-- 1. 홈 -->
+  <section class="screen on" id="screen-home">
+    <div class="hero">
+      <div class="emoji">🔮</div>
+      <h1>오늘의 나,<br>MBTI로 보는 운세</h1>
+      <p id="home-today">—</p>
+    </div>
+    <div class="counter"><span class="pulse"></span>오늘 <b id="home-count">0</b>명이 확인했어요</div>
+    <button class="btn grad" onclick="go('select')">내 MBTI 알아요
+      <small>16유형에서 바로 선택하기</small></button>
+    <button class="btn ghost" onclick="startTest()">잘 모르겠어요
+      <small>간단한 8문항 테스트로 찾기</small></button>
+    <button class="btn ghost" onclick="go('match')">💞 궁합 보기
+      <small>나와 상대의 MBTI 케미 확인하기</small></button>
+    <button class="btn line" id="home-again" style="display:none" onclick="showLast()"></button>
+  </section>
+
+  <!-- 2. 16유형 선택 -->
+  <section class="screen" id="screen-select">
+    <div class="backrow"><button class="back" onclick="go('home')">← 처음으로</button></div>
+    <div class="sectitle">MBTI를 선택하세요</div>
+    <p class="secsub">본인의 유형을 눌러 오늘의 운세를 확인하세요.</p>
+    <div class="grid" id="type-grid"></div>
+  </section>
+
+  <!-- 3. 간이 테스트 -->
+  <section class="screen" id="screen-test">
+    <div class="backrow"><button class="back" onclick="go('home')">← 처음으로</button></div>
+    <div class="progress"><i id="test-bar"></i></div>
+    <div class="qcount" id="q-count">Q1 / 8</div>
+    <p class="qtext" id="q-text">—</p>
+    <div id="q-choices"></div>
+  </section>
+
+  <!-- 4. 결과 -->
+  <section class="screen" id="screen-result">
+    <div class="backrow"><button class="back" onclick="go('home')">← 처음으로</button></div>
+
+    <div class="resulthead">
+      <div class="badge" id="r-type">—</div>
+      <div class="nick" id="r-nick">—</div>
+      <div class="summ" id="r-summ">—</div>
+    </div>
+
+    <div class="card totalbox">
+      <div class="score-num" id="r-total">0<small>점</small></div>
+      <div class="stars" id="r-total-stars">—</div>
+      <div class="total-comment" id="r-total-comment">—</div>
+    </div>
+
+    <div class="card" id="r-fortunes"></div>
+
+    <div class="card">
+      <div class="fname" style="margin-bottom:12px">🍀 오늘의 행운</div>
+      <div class="luckgrid">
+        <div class="luck"><div class="k">행운의 색</div><div class="v" id="r-color">—</div></div>
+        <div class="luck"><div class="k">행운의 숫자</div><div class="v" id="r-num">—</div></div>
+        <div class="luck"><div class="k">행운의 아이템</div><div class="v" id="r-item">—</div></div>
+        <div class="luck"><div class="k">오늘의 궁합</div><div class="v" id="r-match">—</div></div>
+      </div>
+    </div>
+
+    <div class="counter"><span class="pulse"></span>오늘 <b id="r-count">0</b>명이 확인했어요</div>
+    <div class="sharerow" style="margin-bottom:10px">
+      <button class="btn grad" onclick="saveCard()">📸 이미지 저장</button>
+      <button class="btn" onclick="shareLink('type')">🔗 링크 공유</button>
+    </div>
+    <button class="btn ghost" onclick="copyResult()">📋 결과 텍스트 복사</button>
+    <button class="btn line" onclick="go('home')">다시 하기</button>
+
+    <div class="foot">운세는 MBTI와 오늘 날짜를 기반으로 생성되는 재미용 콘텐츠입니다.<br>매일 자정이 지나면 새로운 운세로 바뀌어요.</div>
+  </section>
+
+  <!-- 5. 궁합 입력 -->
+  <section class="screen" id="screen-match">
+    <div class="backrow"><button class="back" onclick="go('home')">← 처음으로</button></div>
+    <div class="sectitle">💞 궁합 보기</div>
+    <p class="secsub">두 사람의 MBTI를 고르면 오늘의 케미를 알려드려요.</p>
+    <div class="card">
+      <div class="msel"><label>나의 MBTI</label><select id="m-a"></select></div>
+      <div class="vs">✕</div>
+      <div class="msel"><label>상대의 MBTI</label><select id="m-b"></select></div>
+      <button class="btn grad" onclick="showMatchFromSelect()">궁합 확인하기</button>
+    </div>
+  </section>
+
+  <!-- 6. 궁합 결과 -->
+  <section class="screen" id="screen-mresult">
+    <div class="backrow"><button class="back" onclick="go('match')">← 다시 고르기</button></div>
+    <div class="matchhead">
+      <div class="pair"><span class="badge" id="mr-a">—</span><span class="heart">💞</span><span class="badge" id="mr-b">—</span></div>
+      <div class="mscore" id="mr-score">0%</div>
+      <div class="mtag" id="mr-tag">—</div>
+    </div>
+    <div class="card">
+      <div class="stars" id="mr-hearts" style="text-align:center;color:var(--accent);margin-bottom:10px"></div>
+      <p class="fdesc" id="mr-desc" style="font-size:14.5px;text-align:center">—</p>
+    </div>
+    <div class="sharerow" style="margin-bottom:10px">
+      <button class="btn grad" onclick="saveCard()">📸 이미지 저장</button>
+      <button class="btn" onclick="shareLink('match')">🔗 링크 공유</button>
+    </div>
+    <button class="btn line" onclick="go('match')">다른 궁합 보기</button>
+    <div class="foot">궁합은 두 MBTI 조합을 기반으로 생성되는 재미용 콘텐츠입니다.</div>
+  </section>
+
+  <!-- 리빌 로딩 오버레이 -->
+  <div class="reveal" id="reveal">
+    <div class="orb">🔮</div>
+    <div class="msg" id="reveal-msg">별의 기운을 모으는 중…</div>
+    <div class="sub">잠시만 기다려 주세요</div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">복사되었습니다 ✨</div>
+
+<script>
+/* ============ 데이터 ============ */
+// 16유형: 코드 / 별명 / 한줄 성격
+const TYPES = {
+  ISTJ:["청렴결백한 관리자","원칙과 책임감으로 신뢰를 쌓는 현실주의자"],
+  ISFJ:["용감한 수호자","조용히 주변을 챙기는 따뜻한 헌신가"],
+  INFJ:["선의의 옹호자","깊은 통찰로 이상을 좇는 신비로운 조언자"],
+  INTJ:["용의주도한 전략가","멀리 내다보고 계획하는 독립적 사색가"],
+  ISTP:["만능 재주꾼","손과 머리로 문제를 푸는 쿨한 해결사"],
+  ISFP:["호기심 많은 예술가","감각과 자유를 사랑하는 온화한 낭만가"],
+  INFP:["열정적인 중재자","이상과 진심을 품은 다정한 몽상가"],
+  INTP:["논리적인 사색가","호기심으로 세상을 분석하는 아이디어뱅크"],
+  ESTP:["모험을 즐기는 사업가","순발력과 배짱으로 지금을 사는 행동가"],
+  ESFP:["자유로운 영혼의 연예인","어디서나 분위기를 살리는 에너지 메이커"],
+  ENFP:["재기발랄한 활동가","가능성에 설레는 열정 가득한 스파크"],
+  ENTP:["뜨거운 논쟁을 즐기는 변론가","아이디어로 판을 흔드는 재치꾼"],
+  ESTJ:["엄격한 관리자","질서를 세우고 이끄는 든든한 리더"],
+  ESFJ:["사교적인 외교관","사람을 챙기고 연결하는 따뜻한 조율가"],
+  ENFJ:["정의로운 사회운동가","사람의 마음을 움직이는 영감의 리더"],
+  ENTJ:["대담한 통솔자","목표를 향해 조직을 이끄는 타고난 지휘관"]
+};
+const TYPE_ORDER = ["ISTJ","ISFJ","INFJ","INTJ","ISTP","ISFP","INFP","INTP",
+                    "ESTP","ESFP","ENFP","ENTP","ESTJ","ESFJ","ENFJ","ENTJ"];
+
+// 운세 항목 4종
+const CATS = [
+  {key:"love",  name:"연애운",        icon:"💕", bg:"#ffe3ee"},
+  {key:"money", name:"금전운",        icon:"💰", bg:"#fff1cf"},
+  {key:"work",  name:"직업·학업운",   icon:"📚", bg:"#dcefff"},
+  {key:"social",name:"대인관계·건강운",icon:"🌿", bg:"#dcf7e8"}
+];
+
+// 항목별 문구 풀 (시드로 선택). {trait}는 축 특성 문구로 치환.
+const PHRASES = {
+  love:[
+    "{trait} 오늘은 마음이 통하는 사람과의 거리가 한 뼘 가까워지는 날이에요.",
+    "먼저 건넨 다정한 한마디가 예상보다 큰 울림을 남깁니다. {trait}",
+    "설레는 신호를 놓치지 마세요. 작은 관심이 인연의 실마리가 됩니다. {trait}",
+    "{trait} 솔직한 표현이 오해를 풀고 관계를 한 단계 깊게 만듭니다.",
+    "익숙한 사이라도 새로운 매력을 발견하게 되는 하루예요. {trait}"
+  ],
+  money:[
+    "{trait} 충동구매만 참으면 지갑이 든든해지는 흐름이에요.",
+    "예상치 못한 작은 수입이나 할인 소식이 반가운 날입니다. {trait}",
+    "{trait} 큰 결정은 미루고 정보를 모으면 더 좋은 기회가 옵니다.",
+    "가계부를 한 번 들여다보면 새는 돈이 보이는 하루예요. {trait}",
+    "{trait} 나눔이나 작은 투자가 뜻밖의 복으로 돌아올 수 있어요."
+  ],
+  work:[
+    "{trait} 집중력이 살아나 미뤄둔 일을 시원하게 끝낼 수 있어요.",
+    "동료나 선생님의 인정을 받는 기분 좋은 성과가 기대됩니다. {trait}",
+    "{trait} 새 아이디어가 떠오르니 메모해 두면 곧 쓸모가 생겨요.",
+    "서두르기보다 순서를 정하면 능률이 확 오르는 하루입니다. {trait}",
+    "{trait} 배움의 감각이 예민해져 무엇이든 빠르게 흡수합니다."
+  ],
+  social:[
+    "{trait} 편안한 사람들과의 시간이 에너지를 든든하게 채워줍니다.",
+    "가벼운 스트레칭과 물 한 잔이 컨디션을 지켜주는 날이에요. {trait}",
+    "{trait} 오랜만의 연락 한 통이 반가운 소식을 몰고 옵니다.",
+    "무리한 일정은 줄이고 나를 돌보면 몸도 마음도 가벼워져요. {trait}",
+    "{trait} 진심 어린 경청이 주변의 신뢰를 크게 키워줍니다."
+  ]
+};
+
+// 조언 한 줄 풀
+const ADVICE = {
+  love:["표현을 아끼지 마세요","기대보다 배려를","솔직함이 무기","눈맞춤 한 번 더"],
+  money:["작은 절약이 큰 복","지출 기록하기","서두르지 않기","기회는 신중하게"],
+  work:["할 일 3개만 정하기","메모하는 습관","5분 먼저 시작","완벽보다 완료"],
+  social:["물 자주 마시기","고맙다 말하기","10분 산책","일찍 잠들기"]
+};
+
+// 성격축 특성 문구 (개인화용)
+const TRAIT = {
+  E:"활기찬 기운이 밖으로 뻗는 날,", I:"차분히 내면에 집중하기 좋은 날,",
+  S:"현실 감각이 또렷한 하루,",       N:"직감과 영감이 반짝이는 하루,",
+  T:"냉철한 판단이 힘을 발휘하고,",   F:"따뜻한 공감이 빛을 발하고,",
+  J:"계획대로 착착 풀리며,",         P:"유연한 대처가 잘 통하며,"
+};
+const TRAIT_KEYS = {love:2, money:1, work:3, social:0}; // 항목별로 다른 축 사용(0=E/I,1=S/N,2=T/F,3=J/P)
+
+// 행운 요소
+const COLORS = [
+  ["라벤더","#b9a7ff"],["코랄 핑크","#ff8fb3"],["민트","#8fe3c5"],["레몬 옐로","#ffd85e"],
+  ["스카이 블루","#8fc7ff"],["피치","#ffbd9b"],["라일락","#d3a7ff"],["세이지 그린","#a9cf9b"],
+  ["체리 레드","#ff7a7a"],["아이보리","#f2ead6"]
+];
+const ITEMS = ["따뜻한 커피","작은 노트","이어폰","향초","손거울","텀블러","초콜릿","펜 한 자루",
+  "포스트잇","반지","꽃 한 송이","우산","책 한 권","마스크팩","키링"];
+
+// 간이 테스트 8문항 (축별 2문항). a=앞글자 / b=뒷글자
+const QUESTIONS = [
+  {q:"주말에 에너지가 충전되는 방식은?", a:["사람들과 어울리며 왁자지껄","E"], b:["혼자 조용히 나만의 시간","I"]},
+  {q:"처음 만난 모임에서 나는?", a:["먼저 말을 걸고 분위기를 띄운다","E"], b:["누가 말 걸어줄 때까지 지켜본다","I"]},
+  {q:"새로운 정보를 받아들일 때 나는?", a:["구체적 사실과 경험을 믿는다","S"], b:["떠오르는 직감과 가능성을 본다","N"]},
+  {q:"일을 할 때 더 끌리는 쪽은?", a:["검증된 현실적인 방법","S"], b:["새롭고 창의적인 아이디어","N"]},
+  {q:"결정을 내릴 때 더 중요한 것은?", a:["논리와 객관적 사실","T"], b:["사람의 감정과 관계","F"]},
+  {q:"친구가 고민을 털어놓으면 나는?", a:["해결책부터 정리해 준다","T"], b:["먼저 마음에 공감해 준다","F"]},
+  {q:"여행을 갈 때 나는?", a:["일정을 미리 촘촘히 계획한다","J"], b:["그때그때 발길 닿는 대로","P"]},
+  {q:"내 책상·할 일 관리 스타일은?", a:["정리정돈, 마감 미리 끝내기","J"], b:["자유롭게, 마감 임박에 집중","P"]}
+];
+
+/* ============ 시드 유틸 ============ */
+function hashStr(s){ let h=1779033703^s.length;
+  for(let i=0;i<s.length;i++){ h=Math.imul(h^s.charCodeAt(i),3432918353); h=h<<13|h>>>19; }
+  return (h^h>>>16)>>>0; }
+function mulberry32(a){ return function(){
+  a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function todayStr(){ const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fmtToday(){ const d=new Date(); const w=["일","월","화","수","목","금","토"][d.getDay()];
+  return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${w})`; }
+const pick=(arr,r)=>arr[Math.floor(r*arr.length)];
+
+/* ============ 운세 생성 ============ */
+function buildFortune(mbti, dateStr){
+  const rnd = mulberry32(hashStr(mbti+"|"+dateStr));
+  const letters = mbti.split(""); // [E/I,S/N,T/F,J/P]
+  const cats = CATS.map(c=>{
+    const traitLetter = letters[TRAIT_KEYS[c.key]];
+    const trait = TRAIT[traitLetter];
+    const desc = pick(PHRASES[c.key], rnd()).replace("{trait}", trait);
+    const advice = pick(ADVICE[c.key], rnd());
+    const score = 55 + Math.floor(rnd()*46); // 55~100
+    return {...c, desc, advice, score};
+  });
+  const total = Math.round(cats.reduce((s,c)=>s+c.score,0)/cats.length);
+  const totalComments = [
+    "무엇을 해도 술술 풀리는 최고의 하루!",
+    "기분 좋은 흐름이 이어지는 날이에요.",
+    "평범 속에 작은 행운이 숨어 있어요.",
+    "차분히 나아가면 좋은 결과가 따라와요.",
+    "조금 느긋하게, 나를 아끼는 하루로."
+  ];
+  const tc = total>=90?0 : total>=80?1 : total>=72?2 : total>=64?3 : 4;
+  const color = pick(COLORS, rnd());
+  const num = 1 + Math.floor(rnd()*45);
+  const item = pick(ITEMS, rnd());
+  let match; do{ match = pick(TYPE_ORDER, rnd()); } while(match===mbti);
+  return {mbti, dateStr, cats, total, totalComment:totalComments[tc], color, num, item, match};
+}
+
+/* ============ 별점 ============ */
+function starStr(score){ // 0~100 -> 별 5개 (반개 반올림)
+  const half=Math.round(score/10); const full=Math.floor(half/2); const h=half%2;
+  return "★".repeat(full)+(h?"⯪":"")+"☆".repeat(5-full-h); }
+
+/* ============ 화면 전환 ============ */
+function go(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  document.getElementById("screen-"+name).classList.add("on");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ============ 홈 ============ */
+document.getElementById("home-today").textContent = fmtToday();
+(function initHome(){
+  const last = localStorage.getItem("mbti_last");
+  if(last && TYPES[last]){
+    const b=document.getElementById("home-again");
+    b.style.display="block";
+    b.innerHTML = `${last} 오늘 운세 다시 보기 <small>${TYPES[last][0]}</small>`;
+  }
+})();
+function showLast(){ const last=localStorage.getItem("mbti_last"); if(last) showResult(last); }
+
+/* ============ 16유형 그리드 ============ */
+(function initGrid(){
+  const g=document.getElementById("type-grid");
+  g.innerHTML = TYPE_ORDER.map(t=>
+    `<button class="type" onclick="showResult('${t}')"><b>${t}</b><span>${TYPES[t][0]}</span></button>`
+  ).join("");
+})();
+
+/* ============ 간이 테스트 ============ */
+let qIdx=0, qAns=[];
+function startTest(){ qIdx=0; qAns=[]; go("test"); renderQ(); }
+function renderQ(){
+  const q=QUESTIONS[qIdx];
+  document.getElementById("test-bar").style.width = (qIdx/QUESTIONS.length*100)+"%";
+  document.getElementById("q-count").textContent = `Q${qIdx+1} / ${QUESTIONS.length}`;
+  document.getElementById("q-text").textContent = q.q;
+  document.getElementById("q-choices").innerHTML =
+    `<button class="choice" onclick="answer('${q.a[1]}')">${q.a[0]}</button>`+
+    `<button class="choice" onclick="answer('${q.b[1]}')">${q.b[0]}</button>`;
+}
+function answer(letter){
+  qAns.push(letter); qIdx++;
+  if(qIdx<QUESTIONS.length){ renderQ(); }
+  else{
+    document.getElementById("test-bar").style.width="100%";
+    // 축별 집계
+    const cnt={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+    qAns.forEach(l=>cnt[l]++);
+    const mbti = (cnt.E>=cnt.I?"E":"I")+(cnt.S>=cnt.N?"S":"N")+
+                 (cnt.T>=cnt.F?"T":"F")+(cnt.J>=cnt.P?"J":"P");
+    setTimeout(()=>showResult(mbti),250);
+  }
+}
+
+/* ============ 결과 렌더 ============ */
+let current=null, currentKind="type", currentMatch=null;
+function showResult(mbti){
+  if(!TYPES[mbti]) return;
+  playReveal(()=>renderResult(mbti));
+}
+function renderResult(mbti){
+  localStorage.setItem("mbti_last", mbti);
+  currentKind="type";
+  const f = buildFortune(mbti, todayStr());
+  current = f;
+
+  document.getElementById("r-type").textContent = mbti;
+  document.getElementById("r-nick").textContent = TYPES[mbti][0];
+  document.getElementById("r-summ").textContent = TYPES[mbti][1];
+
+  document.getElementById("r-total").innerHTML = f.total+'<small>점</small>';
+  document.getElementById("r-total-stars").textContent = starStr(f.total);
+  document.getElementById("r-total-comment").textContent = f.totalComment;
+
+  document.getElementById("r-fortunes").innerHTML = f.cats.map(c=>`
+    <div class="fcard">
+      <div class="ficon" style="background:${c.bg}">${c.icon}</div>
+      <div class="fbody">
+        <div class="fhead"><div class="fname">${c.name}</div>
+          <div class="fstars">${starStr(c.score)} ${c.score}</div></div>
+        <div class="gauge"><i style="width:${c.score}%;background:var(--grad)"></i></div>
+        <p class="fdesc">${c.desc}</p>
+        <div class="fadvice">💡 ${c.advice}</div>
+      </div>
+    </div>`).join("");
+
+  document.getElementById("r-color").innerHTML =
+    `<span class="dot" style="background:${f.color[1]}"></span>${f.color[0]}`;
+  document.getElementById("r-num").textContent = f.num;
+  document.getElementById("r-item").textContent = f.item;
+  document.getElementById("r-match").textContent = `${f.match} (${TYPES[f.match][0]})`;
+
+  animateCount("r-count", todayViewCount());
+  go("result");
+}
+
+/* ============ 공유(복사) ============ */
+function copyResult(){
+  if(!current) return;
+  const f=current;
+  let txt = `🔮 ${f.mbti} 오늘의 운세 (${fmtToday()})\n`;
+  txt += `종합운 ${f.total}점 · ${f.totalComment}\n\n`;
+  f.cats.forEach(c=> txt += `${c.icon} ${c.name} ${c.score}점\n${c.desc}\n\n`);
+  txt += `🍀 행운의 색 ${f.color[0]} / 숫자 ${f.num} / 아이템 ${f.item}\n💑 오늘의 궁합 ${f.match}`;
+  const done=()=>showToast("결과가 복사되었어요 ✨");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  } else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,cb){
+  const ta=document.createElement("textarea"); ta.value=txt;
+  ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+  ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta); cb();
+}
+let toastT=null;
+function showToast(msg){ const t=document.getElementById("toast");
+  if(msg) t.textContent=msg;
+  t.classList.add("on"); clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove("on"),1800); }
+
+/* ============ 리빌 로딩 연출 ============ */
+const REVEAL_MSGS=["별의 기운을 모으는 중…","오늘의 운을 읽는 중…","수정구슬이 빛나기 시작해요…"];
+function playReveal(cb){
+  const ov=document.getElementById("reveal"), msg=document.getElementById("reveal-msg");
+  let i=0; msg.textContent=REVEAL_MSGS[0]; ov.classList.add("on");
+  const iv=setInterval(()=>{ i=(i+1)%REVEAL_MSGS.length; msg.textContent=REVEAL_MSGS[i]; },550);
+  setTimeout(()=>{ clearInterval(iv); ov.classList.remove("on"); cb(); },1500);
+}
+
+/* ============ 조회 카운터 ============ */
+function todayViewCount(){
+  const r=mulberry32(hashStr("count|"+todayStr()));
+  const base=2000+Math.floor(r()*9000);              // 하루 기준값 2,000~11,000
+  const d=new Date(); const frac=(d.getHours()*60+d.getMinutes())/(24*60);
+  return Math.max(120, Math.floor(base*(0.15+0.85*frac))); // 하루가 지날수록 증가
+}
+function animateCount(id,target){
+  const el=document.getElementById(id); if(!el) return;
+  const dur=800, t0=performance.now();
+  function step(now){ const p=Math.min(1,(now-t0)/dur);
+    el.textContent=Math.floor(target*(1-Math.pow(1-p,3))).toLocaleString();
+    if(p<1) requestAnimationFrame(step); }
+  requestAnimationFrame(step);
+}
+
+/* ============ 궁합 ============ */
+const MATCH_TAGS=[[90,"천생연분 ✨"],[78,"환상의 케미 💫"],[64,"잘 맞는 사이 😊"],[52,"노력하면 굿 🙂"],[0,"서로 배우는 사이 🌱"]];
+const MATCH_DESC={
+  high:["말하지 않아도 통하는 편안한 사이예요. 함께 있으면 시너지가 폭발합니다.",
+        "비슷한 결을 가져 대화가 즐겁고 신뢰가 빠르게 쌓입니다."],
+  mid:["다른 점이 오히려 서로를 채워주는 보완형 관계예요. 존중이 열쇠!",
+       "티격태격해도 결국 서로에게 배우는 게 많은 사이입니다."],
+  low:["속도와 방식이 달라 처음엔 낯설 수 있어요. 솔직한 대화가 필요해요.",
+       "서로의 차이를 인정하면 예상 밖의 매력을 발견하게 됩니다."]
+};
+function buildMatch(a,b){
+  const key=[a,b].slice().sort().join("-");
+  const rnd=mulberry32(hashStr("match|"+key));
+  let same=0; for(let i=0;i<4;i++) if(a[i]===b[i]) same++;
+  const shapeBonus=[6,14,22,16,8][same];             // 글자 2개 일치가 최고 케미
+  let score=52+shapeBonus+Math.floor(rnd()*22);
+  score=Math.max(45,Math.min(99,score));
+  const tag=MATCH_TAGS.find(t=>score>=t[0])[1];
+  const band=score>=78?"high":score>=60?"mid":"low";
+  return {a,b,score,tag,desc:pick(MATCH_DESC[band],rnd()),key};
+}
+function heartStr(score){ const n=Math.max(1,Math.round(score/20)); return "❤".repeat(n)+"🤍".repeat(5-n); }
+
+(function initMatchSelects(){
+  const opts=TYPE_ORDER.map(t=>`<option value="${t}">${t} · ${TYPES[t][0]}</option>`).join("");
+  const a=document.getElementById("m-a"), b=document.getElementById("m-b");
+  a.innerHTML=opts; b.innerHTML=opts;
+  const last=localStorage.getItem("mbti_last");
+  if(last&&TYPES[last]) a.value=last;
+  b.value="ENFP";
+})();
+function showMatchFromSelect(){
+  showMatch(document.getElementById("m-a").value, document.getElementById("m-b").value);
+}
+function showMatch(a,b){ if(!TYPES[a]||!TYPES[b]) return; playReveal(()=>renderMatch(a,b)); }
+function renderMatch(a,b){
+  const m=buildMatch(a,b); currentKind="match"; currentMatch=m;
+  document.getElementById("mr-a").textContent=a;
+  document.getElementById("mr-b").textContent=b;
+  document.getElementById("mr-score").textContent=m.score+"%";
+  document.getElementById("mr-tag").textContent=m.tag;
+  document.getElementById("mr-hearts").textContent=heartStr(m.score);
+  document.getElementById("mr-desc").textContent=m.desc;
+  go("mresult");
+}
+
+/* ============ 링크 공유 ============ */
+function shareLink(kind){
+  let url=location.origin+location.pathname, text;
+  if(kind==="match" && currentMatch){
+    url+="?m="+currentMatch.a+"-"+currentMatch.b;
+    text=`${currentMatch.a} ✕ ${currentMatch.b} 궁합 ${currentMatch.score}% · ${currentMatch.tag}`;
+  } else if(current){
+    url+="?t="+current.mbti;
+    text=`${current.mbti} 오늘의 운세 ${current.total}점! 나도 확인해보기`;
+  } else return;
+  if(navigator.share){ navigator.share({title:"오늘의 MBTI 운세 🔮",text,url}).catch(()=>{}); return; }
+  const done=()=>showToast("링크가 복사되었어요 🔗");
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(url).then(done).catch(()=>fallbackCopy(url,done));
+  else fallbackCopy(url,done);
+}
+
+/* ============ 이미지 카드 (Canvas) ============ */
+function makeCanvas(){ const c=document.createElement("canvas"); c.width=720; c.height=1280; return c; }
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function drawBG(ctx){ const g=ctx.createLinearGradient(0,0,720,1280);
+  g.addColorStop(0,"#7c5cff"); g.addColorStop(.55,"#b16cff"); g.addColorStop(1,"#ff6ba6");
+  ctx.fillStyle=g; ctx.fillRect(0,0,720,1280); }
+function wrapText(ctx,text,cx,y,maxW,lh){
+  let line="", lines=[];
+  for(const ch of text){ if(ctx.measureText(line+ch).width>maxW){ lines.push(line); line=ch; } else line+=ch; }
+  if(line) lines.push(line);
+  lines.forEach((l,i)=>ctx.fillText(l,cx,y+i*lh));
+}
+function renderFortuneCard(f){
+  const c=makeCanvas(), ctx=c.getContext("2d");
+  drawBG(ctx); ctx.textAlign="center";
+  ctx.fillStyle="#fff"; ctx.font="700 30px sans-serif"; ctx.fillText("🔮 오늘의 MBTI 운세",360,84);
+  ctx.globalAlpha=.85; ctx.font="500 20px sans-serif"; ctx.fillText(fmtToday(),360,120); ctx.globalAlpha=1;
+  ctx.font="800 78px sans-serif"; ctx.fillText(f.mbti,360,215);
+  ctx.font="700 26px sans-serif"; ctx.fillText(TYPES[f.mbti][0],360,255);
+  ctx.font="800 84px sans-serif"; ctx.fillText(f.total+"점",360,355);
+  ctx.font="600 30px sans-serif"; ctx.fillText(starStr(f.total),360,400);
+  // 흰 패널
+  ctx.fillStyle="#fff"; roundRect(ctx,50,440,620,760,28); ctx.fill();
+  let y=510; ctx.textAlign="left";
+  f.cats.forEach(cat=>{
+    ctx.fillStyle="#1b1630"; ctx.font="800 26px sans-serif"; ctx.fillText(cat.icon+" "+cat.name,90,y);
+    ctx.textAlign="right"; ctx.fillStyle="#7c5cff"; ctx.font="800 24px sans-serif"; ctx.fillText(cat.score+"점",630,y);
+    ctx.textAlign="left";
+    const gx=90,gy=y+16,gw=540,gh=14;
+    ctx.fillStyle="#efeafd"; roundRect(ctx,gx,gy,gw,gh,7); ctx.fill();
+    const gr=ctx.createLinearGradient(gx,0,gx+gw,0); gr.addColorStop(0,"#7c5cff"); gr.addColorStop(1,"#ff6ba6");
+    ctx.fillStyle=gr; roundRect(ctx,gx,gy,gw*cat.score/100,gh,7); ctx.fill();
+    y+=88;
+  });
+  y+=4;
+  ctx.fillStyle="#f3f1fb"; roundRect(ctx,80,y,560,130,20); ctx.fill();
+  ctx.fillStyle="#7a7391"; ctx.font="700 20px sans-serif"; ctx.fillText("🍀 오늘의 행운",110,y+40);
+  ctx.fillStyle="#1b1630"; ctx.font="800 23px sans-serif";
+  ctx.fillText(`색 ${f.color[0]}   ·   숫자 ${f.num}`,110,y+78);
+  ctx.fillText(`아이템 ${f.item}   ·   궁합 ${f.match}`,110,y+110);
+  ctx.textAlign="center"; ctx.fillStyle="#fff"; ctx.globalAlpha=.92;
+  ctx.font="700 21px sans-serif"; ctx.fillText("오늘의 MBTI 운세 · 매일 새로운 운세 🔮",360,1245); ctx.globalAlpha=1;
+  return c;
+}
+function renderMatchCard(m){
+  const c=makeCanvas(), ctx=c.getContext("2d");
+  drawBG(ctx); ctx.textAlign="center"; ctx.fillStyle="#fff";
+  ctx.font="700 30px sans-serif"; ctx.fillText("💞 MBTI 궁합",360,100);
+  ctx.font="800 64px sans-serif"; ctx.fillText(m.a+"   ✕   "+m.b,360,320);
+  ctx.font="800 130px sans-serif"; ctx.fillText(m.score+"%",360,500);
+  ctx.font="700 36px sans-serif"; ctx.fillText(m.tag,360,570);
+  ctx.fillStyle="#fff"; roundRect(ctx,60,650,600,360,28); ctx.fill();
+  ctx.fillStyle="#ff6ba6"; ctx.font="700 44px sans-serif"; ctx.fillText(heartStr(m.score),360,730);
+  ctx.fillStyle="#4a4360"; ctx.font="500 25px sans-serif"; wrapText(ctx,m.desc,360,800,500,38);
+  ctx.fillStyle="#fff"; ctx.globalAlpha=.92; ctx.font="700 21px sans-serif";
+  ctx.fillText("오늘의 MBTI 운세 · 궁합 💞",360,1240); ctx.globalAlpha=1;
+  return c;
+}
+function saveCard(){
+  let canvas, fname;
+  if(currentKind==="match" && currentMatch){ canvas=renderMatchCard(currentMatch); fname=`mbti_${currentMatch.a}_${currentMatch.b}.png`; }
+  else if(current){ canvas=renderFortuneCard(current); fname=`mbti_${current.mbti}.png`; }
+  else return;
+  canvas.toBlob(blob=>{
+    if(!blob) return;
+    try{
+      const file=new File([blob],fname,{type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:"오늘의 MBTI 운세 🔮"}).catch(()=>downloadBlob(blob,fname));
+        return;
+      }
+    }catch(e){}
+    downloadBlob(blob,fname);
+  },"image/png");
+}
+function downloadBlob(blob,fname){
+  const url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url; a.download=fname; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast("이미지를 저장했어요 📸");
+}
+
+/* ============ URL 파라미터 진입 ============ */
+(function initFromURL(){
+  const p=new URLSearchParams(location.search);
+  const t=(p.get("t")||"").toUpperCase(), m=(p.get("m")||"").toUpperCase();
+  if(TYPES[t]){ showResult(t); return; }
+  if(m){ const [a,b]=m.split("-"); if(TYPES[a]&&TYPES[b]){ showMatch(a,b); return; } }
+  animateCount("home-count", todayViewCount());
+})();
+</script>
+</body>
+</html>
